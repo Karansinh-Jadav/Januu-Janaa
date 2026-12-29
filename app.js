@@ -27,16 +27,21 @@ function log(t, me) { const d = document.createElement('div'); d.textContent = t
 function send() { const t = $('#msg').value.trim(); if (!t) return; tx({ t: 'chat', text: t }); log('Me: ' + t, 1); $('#msg').value = '' }
 function deal() { card = [...Array(25).keys()].map(i => i + 1).sort(() => Math.random() - .5); called = new Set(); over = false; myTurn = isHost; render() }
 function newGame(tell) { deal(); if (tell) tx({ t: 'reset' }) }
-function lines() {
-    const m = i => called.has(card[i]); let n = 0;
-    for (let r = 0; r < 5; r++)if ([0, 1, 2, 3, 4].every(c => m(r * 5 + c))) n++;
-    for (let c = 0; c < 5; c++)if ([0, 1, 2, 3, 4].every(r => m(r * 5 + c))) n++;
-    if ([0, 1, 2, 3, 4].every(i => m(i * 6))) n++; if ([0, 1, 2, 3, 4].every(i => m(i * 4 + 4))) n++; return n
-}
+
+// every possible line, as [type, index]
+const ALL = [];
+for (let i = 0; i < 5; i++) { ALL.push({ k: 'r', i, cells: [0, 1, 2, 3, 4].map(c => i * 5 + c), l: [3, 10 + i * 20, 97, 10 + i * 20] }); }
+for (let i = 0; i < 5; i++) { ALL.push({ k: 'c', i, cells: [0, 1, 2, 3, 4].map(r => r * 5 + i), l: [10 + i * 20, 3, 10 + i * 20, 97] }); }
+ALL.push({ k: 'd', i: 0, cells: [0, 6, 12, 18, 24], l: [4, 4, 96, 96] });
+ALL.push({ k: 'd', i: 1, cells: [4, 8, 12, 16, 20], l: [96, 4, 4, 96] });
+const done = () => ALL.filter(L => L.cells.every(i => called.has(card[i])));
+const lines = () => done().length;
+
 function render() {
     $('#grid').innerHTML = '';
     card.forEach(n => { const c = document.createElement('div'); c.className = 'c' + (called.has(n) ? ' m' : ''); c.textContent = n; c.onclick = () => pick(n); $('#grid').appendChild(c) });
-    const L = Math.min(lines(), 5);
+    const D = done(), L = Math.min(D.length, 5);
+    $('#strike').innerHTML = D.map(x => `<line x1="${x.l[0]}" y1="${x.l[1]}" x2="${x.l[2]}" y2="${x.l[3]}"/>`).join('');
     $('#lines').innerHTML = 'BINGO'.split('').map((ch, i) => `<span style="opacity:${i < L ? 1 : .25}">${ch}</span>`).join('');
     if (!over) $('#st').textContent = myTurn ? 'Your turn: tap a number' : "Partner's turn..."
 }

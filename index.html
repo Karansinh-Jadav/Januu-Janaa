@@ -26,7 +26,9 @@
     <div id="game" class="s">
         <div id="st"></div>
         <div id="lines">BINGO</div>
-        <div id="grid"></div>
+        <div id="wrap">
+            <div id="grid"></div><svg id="strike" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+        </div>
         <div class="row"><button id="mic" class="g" onclick="tm()">Mic on</button><button id="spk" class="g"
                 onclick="ts()">Speaker on</button></div>
         <div class="row"><button class="g" onclick="newGame(1)">New card</button><button style="background:#e11d48"
